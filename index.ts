@@ -74,6 +74,7 @@ hono.get(
               `Basic API key authentication. Create a new API key and secret in the ${appName} dashboard.`,
           },
           jwt: {
+            bearerFormat: "JWT",
             description:
               `JWT authentication. Create a new JWT token in the ${appName} dashboard.`,
             scheme: "bearer",
