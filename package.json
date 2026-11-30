@@ -19,6 +19,7 @@
     "rm-package": "bun run scripts/rm-package.ts"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
     "@types/bun": "latest",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
@@ -26,15 +27,12 @@
     "@vitejs/plugin-react": "^5.2.0",
     "concurrently": "^8.2.2",
     "drizzle-kit": "^0.31.11",
+    "typescript": "^5.0.0",
     "vite": "^6.4.4"
-  },
-  "peerDependencies": {
-    "typescript": "^5.0.0"
   },
   "dependencies": {
     "@hono/bun": "^1.0.1",
     "@scalar/hono-api-reference": "^0.12.12",
-    "@tailwindcss/vite": "^4.3.3",
     "dotenv": "^16.6.1",
     "drizzle-orm": "0.45.4",
     "hono": "^4.13.13",
