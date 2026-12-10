@@ -17,7 +17,9 @@ import { join, resolve } from 'node:path';
  *     "website": "https://acme.example",
  *     "emailLogoUrl": "https://app.acme.example/email-logo.png",
  *     "emailAccent": "#0E3B2C",
- *     "emailAccentForeground": "#FFFFFF"
+ *     "emailAccentForeground": "#FFFFFF",
+ *     "emailHeaderImageUrl": "/email/header.png",
+ *     "emailTagline": "Certified Peppol Access Point"
  *   }
  * }
  * ```
@@ -47,6 +49,23 @@ export interface AppIdentity {
   emailAccent?: string;
   /** The label colour on `emailAccent`, as a hex colour. */
   emailAccentForeground?: string;
+  /**
+   * The banner at the top of emails, logo included, 600 pixels wide (1200 for
+   * sharp screens). A path such as `/email/header.png` is served by the app
+   * itself; an absolute URL is used as given. Without it, emails start with
+   * `emailLogoUrl` or the name.
+   */
+  emailHeaderImageUrl?: string;
+  /** The banner of billing emails, such as invoices; defaults to `emailHeaderImageUrl`. */
+  emailBillingHeaderImageUrl?: string;
+  /** A short line after the name in the footer of emails, such as what the company is. */
+  emailTagline?: string;
+  /** The font family of emails; mail clients that cannot load it fall back to the system font. */
+  emailFontFamily?: string;
+  /** The font family of identifiers and codes in emails. */
+  emailMonoFontFamily?: string;
+  /** A stylesheet that loads the email fonts, such as a Google Fonts URL. */
+  emailFontUrl?: string;
 }
 
 const DEFAULT_NAME = 'App';
