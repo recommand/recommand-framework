@@ -4,28 +4,23 @@ import dotenv from "dotenv";
 import { getApps } from "./lib/app";
 import { attachApps } from "./lib/attach";
 import { migrateAllApps } from "./lib/migrate";
-import { cors } from "hono/cors";
 import { proxy } from "hono/proxy";
 import { serveStatic } from "@hono/bun";
 import fs from "fs/promises";
 import path from "path";
-import { openAPISpecs } from "hono-openapi";
+import { openAPIRouteHandler } from "hono-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { actionFailure } from "./lib/utils";
 import { getAppIdentity } from "./lib/app-identity";
+import { createErrorHandler } from "./lib/error-handler";
+import { allowOwnOrigin, rejectCrossSiteRequests } from "./lib/cross-site";
 
 const isDev = process.env.NODE_ENV === "development";
 
 const hono = new Hono();
 
-const rootDomain = new URL(process.env.BASE_URL!).hostname.split(".").slice(-2).join(".");
-const protocol = new URL(process.env.BASE_URL!).protocol;
-hono.use(
-  cors({
-    origin: [process.env.BASE_URL!, `${protocol}//${rootDomain}`],
-    credentials: true,
-  })
-);
+hono.use(allowOwnOrigin(process.env.BASE_URL!));
+hono.use(rejectCrossSiteRequests({ baseUrl: process.env.BASE_URL!, sessionCookie: "session" }));
 
 const apps = await getApps();
 // Create a framework app object for migrations
@@ -51,17 +46,18 @@ hono.all("/api/*", (c) => {
   return c.json(actionFailure("Not found"), 404);
 });
 
-hono.onError((err, c) => {
-  console.error(err);
-  return c.json(actionFailure(isDev ? err.message : "An error occurred."), 500);
-});
+hono.onError(createErrorHandler({ isDev }));
 
 // The product name from the deployment's app identity (recommand.app).
 const { name: appName } = getAppIdentity();
 
 hono.get(
   "/openapi",
-  openAPISpecs(hono, {
+  openAPIRouteHandler(hono, {
+    // An `Output` component is written over its input form, so the two don't
+    // repeat each other's inline enumerations.
+    composeOutputComponents: true,
+    defaultValidationErrorResponse: false,
     documentation: {
       info: {
         title: `${appName} API`,
