@@ -8,6 +8,8 @@ type Route = {
   relativePath: string;
   pageFilePath: string | null;
   layoutFilePath: string | null;
+  // Shown for paths below this route that match no other route.
+  notFoundFilePath: string | null;
   children: Route[];
 }
 
@@ -17,6 +19,7 @@ async function getAllRoutes(app: RecommandApp, directory: string, routePath: str
     relativePath: path.relative(app.absolutePath, directory),
     pageFilePath: null,
     layoutFilePath: null,
+    notFoundFilePath: null,
     children: [],
   };
   
@@ -52,11 +55,13 @@ async function getAllRoutes(app: RecommandApp, directory: string, routePath: str
         route.pageFilePath = fullPath;
       } else if (file.name === 'layout.tsx') {
         route.layoutFilePath = fullPath;
+      } else if (file.name === 'not-found.tsx') {
+        route.notFoundFilePath = fullPath;
       }
     }
   }
 
-  if (!route.pageFilePath && !route.layoutFilePath && route.children.length === 0) {
+  if (!route.pageFilePath && !route.layoutFilePath && !route.notFoundFilePath && route.children.length === 0) {
     return null;
   }
 
@@ -86,6 +91,7 @@ function mergeRoutes(routes: Route[]): Route[] {
     // Merge components from different apps
     if (route.pageFilePath) existing.pageFilePath = route.pageFilePath;
     if (route.layoutFilePath) existing.layoutFilePath = route.layoutFilePath;
+    if (route.notFoundFilePath) existing.notFoundFilePath = route.notFoundFilePath;
 
     // Recursively merge children
     const mergedChildren = mergeRoutes([...existing.children, ...route.children]);
@@ -135,6 +141,7 @@ export function FileBasedRouterPlugin(): Plugin {
           const componentName = {
             page: route.pageFilePath ? `PageComponent${currentIndex}` : null,
             layout: route.layoutFilePath ? `LayoutComponent${currentIndex}` : null,
+            notFound: route.notFoundFilePath ? `NotFoundComponent${currentIndex}` : null,
           };
           
           if (route.pageFilePath) {
@@ -144,6 +151,10 @@ export function FileBasedRouterPlugin(): Plugin {
           if (route.layoutFilePath) {
             importStatements.push(`import LayoutComponent${currentIndex} from '${route.layoutFilePath}';`);
             componentNames.add(`LayoutComponent${currentIndex}`);
+          }
+          if (route.notFoundFilePath) {
+            importStatements.push(`import NotFoundComponent${currentIndex} from '${route.notFoundFilePath}';`);
+            componentNames.add(`NotFoundComponent${currentIndex}`);
           }
 
           const processedChildren = route.children.map(child => processRoute(child));
@@ -189,6 +200,7 @@ export function FileBasedRouterPlugin(): Plugin {
                 relativePath: node.relativePath,
                 PageComponent: ${generateComponentMapping('page')},
                 LayoutComponent: ${generateComponentMapping('layout')},
+                NotFoundComponent: ${generateComponentMapping('notFound')},
                 children: node.children.map(child => mapComponents(child))
               };
             }
@@ -213,7 +225,7 @@ export function FileBasedRouterPlugin(): Plugin {
 }
 
 // Helper function to generate component mapping code
-function generateComponentMapping(type: 'page' | 'layout') {
+function generateComponentMapping(type: 'page' | 'layout' | 'notFound') {
   return `node.componentName.${type} ? getComponent(node.componentName.${type}) : null`;
 }
 function generateEntrypointMapping() {

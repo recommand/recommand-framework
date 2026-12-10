@@ -7,8 +7,10 @@ declare module "virtual:recommand-file-based-router" {
     PageComponent: React.ComponentType | null;
     layoutFilePath: string | null;
     LayoutComponent: React.ComponentType | null;
+    /** Shown for paths below this route that match no other route, from its `not-found.tsx`. */
+    NotFoundComponent: React.ComponentType | null;
     children: Route[];
-  }  
+  }
   export const routes: Route[];
   export const entrypoints: React.ComponentType<{ children?: React.ReactNode }>[];
   export default routes;
