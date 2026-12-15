@@ -14,11 +14,14 @@ import { actionFailure } from "./lib/utils";
 import { getAppIdentity } from "./lib/app-identity";
 import { createErrorHandler } from "./lib/error-handler";
 import { allowOwnOrigin, rejectCrossSiteRequests } from "./lib/cross-site";
+import { requestId } from "./lib/request-id";
 
 const isDev = process.env.NODE_ENV === "development";
 
 const hono = new Hono();
 
+// First, so every API response carries its request ID, a rejected one included
+hono.use("/api/*", requestId());
 hono.use(allowOwnOrigin(process.env.BASE_URL!));
 hono.use(rejectCrossSiteRequests({ baseUrl: process.env.BASE_URL!, sessionCookie: "session" }));
 
