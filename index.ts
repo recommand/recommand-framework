@@ -15,6 +15,7 @@ import { getAppIdentity } from "./lib/app-identity";
 import { createErrorHandler } from "./lib/error-handler";
 import { allowOwnOrigin, rejectCrossSiteRequests } from "./lib/cross-site";
 import { forbidContentSniffing } from "./lib/content-type-options";
+import { redirectPages } from "./lib/redirect-pages";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -113,6 +114,9 @@ hono.get(
 hono.get("/docs", (c) => {
   return c.redirect("/api-reference");
 });
+
+// What is left are the pages of the app, and their files
+hono.get("*", redirectPages({ baseUrl: process.env.BASE_URL!, hosts: process.env.REDIRECT_HOSTS }));
 
 if (isDev) {
   // For all other routes, proxy to the app on port 5173
